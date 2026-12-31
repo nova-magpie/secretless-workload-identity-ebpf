@@ -1,0 +1,74 @@
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicyNamespaced
+metadata:
+  name: orders-worker-runtime-policy
+  namespace: orders
+spec:
+  podSelector:
+    matchLabels:
+      app: orders-worker
+  kprobes:
+    # Only declared binaries may exec; anything else is enforced.
+    - call: process_exec
+      syscall: false
+      selectors:
+        - matchBinaries:
+            - operator: In
+              values:
+                - "/usr/local/bin/orders-worker"
+          matchActions:
+            - action: Post
+        - matchActions:
+            - action: Post
+    # Declared egress destinations/ports for this workload.
+    - call: tcp_connect
+      syscall: false
+      selectors:
+        # egress 10.0.9.10/32 ports [443]
+        - matchArgs:
+            - index: 0
+              operator: DAddr
+              values:
+                - "10.0.9.10/32"
+          matchActions:
+            - action: Post
+        - matchActions:
+            - action: Post
+---
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicyNamespaced
+metadata:
+  name: payments-api-runtime-policy
+  namespace: payments
+spec:
+  podSelector:
+    matchLabels:
+      app: payments-api
+  kprobes:
+    # Only declared binaries may exec; anything else is enforced.
+    - call: process_exec
+      syscall: false
+      selectors:
+        - matchBinaries:
+            - operator: In
+              values:
+                - "/bin/sh"
+                - "/usr/local/bin/payments-api"
+          matchActions:
+            - action: Post
+        - matchActions:
+            - action: Sigkill
+    # Declared egress destinations/ports for this workload.
+    - call: tcp_connect
+      syscall: false
+      selectors:
+        # egress 10.0.5.0/24 ports [443, 5432]
+        - matchArgs:
+            - index: 0
+              operator: DAddr
+              values:
+                - "10.0.5.0/24"
+          matchActions:
+            - action: Post
+        - matchActions:
+            - action: Sigkill

@@ -1,0 +1,35 @@
+{
+  "trustDomain": "prod.example.org",
+  "workloads": [
+    {
+      "name": "payments-api",
+      "namespace": "payments",
+      "serviceAccount": "payments-api",
+      "image": "registry.example.org/payments-api@sha256:aaa",
+      "spiffeId": "spiffe://prod.example.org/ns/payments/sa/payments-api",
+      "env": {
+        "LOG_LEVEL": "info"
+      },
+      "cloud": {
+        "provider": "aws",
+        "roleArn": "arn:aws:iam::123456789012:role/payments-api",
+        "trustSubject": "system:serviceaccount:payments:payments-api",
+        "audience": "sts.amazonaws.com"
+      }
+    },
+    {
+      "name": "orders-worker",
+      "namespace": "orders",
+      "serviceAccount": "orders-worker",
+      "image": "registry.example.org/orders-worker@sha256:bbb",
+      "spiffeId": "spiffe://prod.example.org/ns/orders/sa/orders-worker",
+      "env": {},
+      "cloud": {
+        "provider": "azure",
+        "managedIdentityId": "/subscriptions/x/resourceGroups/rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/orders-worker",
+        "trustSubject": "system:serviceaccount:orders:orders-worker",
+        "audience": "api://AzureADTokenExchange"
+      }
+    }
+  ]
+}

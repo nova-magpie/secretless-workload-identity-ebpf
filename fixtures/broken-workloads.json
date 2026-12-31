@@ -1,0 +1,36 @@
+{
+  "trustDomain": "prod.example.org",
+  "workloads": [
+    {
+      "name": "payments-api",
+      "namespace": "payments",
+      "serviceAccount": "payments-api",
+      "image": "registry.example.org/payments-api:latest",
+      "spiffeId": "spiffe://prod.example.org/ns/payments/sa/someone-else",
+      "env": {
+        "AWS_ACCESS_KEY_ID": "AKIAEXAMPLE",
+        "AWS_SECRET_ACCESS_KEY": "do-not-ship"
+      },
+      "cloud": {
+        "provider": "aws",
+        "roleArn": "arn:aws:iam::123456789012:role/shared-everything",
+        "trustSubject": "system:serviceaccount:payments:payments-api",
+        "audience": "sts.amazonaws.com"
+      }
+    },
+    {
+      "name": "reporting",
+      "namespace": "analytics",
+      "serviceAccount": "reporting",
+      "image": "registry.example.org/reporting:latest",
+      "spiffeId": "spiffe://prod.example.org/ns/analytics/sa/reporting",
+      "env": {},
+      "cloud": {
+        "provider": "aws",
+        "roleArn": "arn:aws:iam::123456789012:role/shared-everything",
+        "trustSubject": "system:serviceaccount:kube-system:default",
+        "audience": "https://example.org"
+      }
+    }
+  ]
+}

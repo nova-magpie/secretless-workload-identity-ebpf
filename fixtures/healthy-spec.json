@@ -1,0 +1,38 @@
+{
+  "workloads": [
+    {
+      "name": "payments-api",
+      "namespace": "payments",
+      "allowedBinaries": [
+        "/usr/local/bin/payments-api",
+        "/bin/sh"
+      ],
+      "action": "Sigkill",
+      "egress": [
+        {
+          "cidr": "10.0.5.0/24",
+          "ports": [
+            443,
+            5432
+          ]
+        }
+      ]
+    },
+    {
+      "name": "orders-worker",
+      "namespace": "orders",
+      "allowedBinaries": [
+        "/usr/local/bin/orders-worker"
+      ],
+      "action": "Post",
+      "egress": [
+        {
+          "cidr": "10.0.9.10/32",
+          "ports": [
+            443
+          ]
+        }
+      ]
+    }
+  ]
+}

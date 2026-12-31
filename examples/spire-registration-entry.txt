@@ -1,0 +1,12 @@
+# Example SPIRE registration entry for the payments-api workload.
+# Illustrative only -- not executed by this prototype.
+# The SPIFFE ID must match what identity_gate.py validates:
+#   spiffe://prod.example.org/ns/payments/sa/payments-api
+
+spire-server entry create \
+  -spiffeID spiffe://prod.example.org/ns/payments/sa/payments-api \
+  -parentID spiffe://prod.example.org/ns/spire/sa/spire-agent \
+  -selector k8s:ns:payments \
+  -selector k8s:sa:payments-api \
+  -selector k8s:pod-label:app:payments-api \
+  -ttl 3600

@@ -1,0 +1,20 @@
+{
+  "workloads": [
+    {
+      "name": "payments-api",
+      "namespace": "payments",
+      "allowedBinaries": [
+        "*"
+      ],
+      "action": "Sigkill",
+      "egress": [
+        {
+          "cidr": "0.0.0.0/0",
+          "ports": [
+            443
+          ]
+        }
+      ]
+    }
+  ]
+}
